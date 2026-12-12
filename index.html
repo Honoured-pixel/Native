@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pika WebGUI — Bridge Control Panel</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">P</div>
+        <div>
+          <div class="brand-title">PIKA GUI</div>
+          <div class="brand-sub" id="clientVersion">v1.21.11 • Bridge</div>
+        </div>
+      </div>
+
+      <div class="conn-card" id="connCard">
+        <div class="conn-row">
+          <span class="dot offline" id="connDot"></span>
+          <span id="connLabel">Disconnected</span>
+        </div>
+        <div class="conn-url" id="connUrl">http://127.0.0.1:8081</div>
+        <button class="btn btn-sm btn-ghost" id="btnBridgeModal">Bridge Settings</button>
+      </div>
+
+      <nav class="nav-section">
+        <div class="nav-heading">Categories</div>
+        <button class="nav-item active" data-view="modules" data-category="ALL">All Modules <span class="badge" id="count-ALL">0</span></button>
+        <button class="nav-item" data-view="modules" data-category="Sword">Sword <span class="badge" id="count-Sword">0</span></button>
+        <button class="nav-item" data-view="modules" data-category="Mace">Mace <span class="badge" id="count-Mace">0</span></button>
+        <button class="nav-item" data-view="modules" data-category="Crystal">Crystal <span class="badge" id="count-Crystal">0</span></button>
+        <button class="nav-item" data-view="modules" data-category="Visuals">Visuals <span class="badge" id="count-Visuals">0</span></button>
+        <button class="nav-item" data-view="modules" data-category="Misc">Misc <span class="badge" id="count-Misc">0</span></button>
+      </nav>
+
+      <nav class="nav-section">
+        <div class="nav-heading">Management</div>
+        <button class="nav-item" data-view="configs">Local Configs</button>
+        <button class="nav-item" data-view="cloud">Cloud ConfigHub</button>
+        <button class="nav-item" data-view="system">Session &amp; System</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-danger btn-full" id="btnSelfDestruct">Self Destruct</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="search-wrap">
+          <input type="text" id="searchInput" placeholder="Search modules or settings..." autocomplete="off" />
+        </div>
+        <div class="topbar-actions">
+          <span class="pill" id="activeConfigPill">Config: default</span>
+          <button class="btn btn-ghost" id="btnRefresh">Refresh</button>
+          <button class="btn btn-primary" id="btnAuthModal">Login</button>
+        </div>
+      </header>
+
+      <!-- Modules View -->
+      <section class="view active" id="view-modules">
+        <div class="split-layout">
+          <div class="module-grid" id="moduleGrid"></div>
+          <aside class="inspector" id="inspector">
+            <div class="inspector-empty">Select a module to edit its settings and keybind.</div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Local Configs View -->
+      <section class="view" id="view-configs">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Local Configs</h2>
+            <div class="inline-form">
+              <input type="text" id="newConfigName" placeholder="Config name (e.g. legit)" />
+              <button class="btn btn-primary" id="btnSaveConfig">Save Current</button>
+            </div>
+          </div>
+          <div class="list-stack" id="localConfigList"></div>
+        </div>
+      </section>
+
+      <!-- Cloud Configs View -->
+      <section class="view" id="view-cloud">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Cloud ConfigHub</h2>
+            <button class="btn btn-ghost" id="btnReloadCloud">Reload Hub</button>
+          </div>
+          <div class="upload-bar">
+            <input type="text" id="cloudLocalName" placeholder="Local config name" />
+            <input type="text" id="cloudTitle" placeholder="Cloud title" />
+            <input type="text" id="cloudDesc" placeholder="Short description" />
+            <button class="btn btn-primary" id="btnUploadCloud">Upload to Hub</button>
+          </div>
+          <div class="list-stack" id="cloudConfigList"></div>
+        </div>
+      </section>
+
+      <!-- System View -->
+      <section class="view" id="view-system">
+        <div class="panel-grid">
+          <div class="panel">
+            <h3>Bridge &amp; Client Status</h3>
+            <pre class="code-box" id="statusDump">Not connected</pre>
+          </div>
+          <div class="panel">
+            <h3>Account &amp; Discord</h3>
+            <div class="kv-list" id="accountInfo"></div>
+            <div class="btn-row">
+              <button class="btn btn-ghost" id="btnDiscordAuth">Discord Auth URL</button>
+              <button class="btn btn-ghost" id="btnDiscordReset">Reset Discord</button>
+              <button class="btn btn-danger" id="btnLogout">Logout</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bridge Settings Modal -->
+  <div class="modal hidden" id="bridgeModal">
+    <div class="modal-card">
+      <h3>Bridge Connection</h3>
+      <p class="muted">Point this page to your local bridge (default <code>http://127.0.0.1:8081</code>) or directly to a patched mod server (<code>http://127.0.0.1:8080</code>).</p>
+      <label class="field-label">API Base URL</label>
+      <input type="text" id="inputApiUrl" placeholder="http://127.0.0.1:8081" />
+      <label class="field-label">Bearer Session Token (optional)</label>
+      <input type="text" id="inputToken" placeholder="Auto-filled after Login" />
+      <div class="btn-row end">
+        <button class="btn btn-ghost" id="btnAutoDetect">Auto-Detect</button>
+        <button class="btn btn-ghost" id="btnCloseBridge">Cancel</button>
+        <button class="btn btn-primary" id="btnSaveBridge">Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal hidden" id="authModal">
+    <div class="modal-card">
+      <h3>Authenticate with Local Client</h3>
+      <label class="field-label">Username</label>
+      <input type="text" id="loginUser" autocomplete="username" />
+      <label class="field-label">Password</label>
+      <input type="password" id="loginPass" autocomplete="current-password" />
+      <div class="btn-row end">
+        <button class="btn btn-ghost" id="btnCloseAuth">Cancel</button>
+        <button class="btn btn-primary" id="btnSubmitLogin">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="./js/bridge.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
